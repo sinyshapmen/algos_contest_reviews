@@ -1,28 +1,35 @@
-s = input().strip()
-t = input().strip()
-p = list(map(int, input().split()))
+string = input().strip()
+under = input().strip()
+
+sequence = list(map(int, input().split()))
 
 
-def check(mid):
-    dels = [False] * len(s)
+def check(mid, under, string):
+    dels = [False] * len(string)
     for i in range(mid):
-        dels[p[i] - 1] = True
+        dels[sequence[i] - 1] = True
 
     cur = 0
-    for i in range(len(s)):
+    for i in range(len(string)):
         if dels[i]:
             continue
-        if cur < len(t) and s[i] == t[cur]:
+        if cur < len(under) and string[i] == under[cur]:
             cur += 1
-    return cur == len(t)
+    return cur == len(under)
 
 
-left, right = 0, len(p)
-while left < right:
-    mid = (left + right + 1) // 2 
-    if check(mid):
-        left = mid
-    else:
-        right = mid - 1
+def algorythm(string, under, sequence):
+    left = 0
+    right = len(sequence)
 
-print(left)
+    while left < right:
+        mid = (left + right + 1) // 2 
+        if check(mid, under, string):
+            left = mid
+        else:
+            right = mid - 1
+
+    return left
+
+
+print(algorythm(string, under, sequence))

@@ -1,24 +1,30 @@
-import sys
-input = sys.stdin.readline
-from math import log, exp
+from math import exp, log  
+import sys 
 
-n = int(input())
-mas = list(map(float, input().split()))
-q = int(input())
+readline = sys.stdin.readline
 
-prefs = [0] * n
-prefs[0] = log(mas[0])
+num = int(input())
+vector = list(map(float, input().split()))
+tasks = int(input())
 
-for r in range(1, len(mas)):
-    prefs[r] = prefs[r - 1] + log(mas[r])
 
-for _ in range(q):
-    le, r = map(int, input().split())
+def algorythm(num, vector, left, right):
+    prefs = [0] * num
+    prefs[0] = log(vector[0])
 
-    if le == 0:
-        kor = prefs[r]
+    for r in range(1, len(vector)):
+        prefs[r] = prefs[r - 1] + log(vector[r])
+
+    if left == 0:
+        kor = prefs[right]
     else:
-        kor = prefs[r] - prefs[le - 1]
-        
-    print(f'{exp(kor/(r - le + 1)):.10f}')
+        kor = prefs[right] - prefs[left - 1]
 
+    result = f'{exp(kor/(right - left + 1)):.10f}'
+
+    return result
+
+
+for _ in range(tasks):
+    left, right = map(int, input().split())
+    print(algorythm(num, vector, left, right))
