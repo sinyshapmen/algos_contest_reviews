@@ -1,35 +1,46 @@
 #include <iostream>
 #include <vector>
-using namespace std;
+
+using std::cin;
+using std::cout;
+using std::ios;
+using std::pair;
+using std::vector;
+using std::size_t;
+using std::max;
 
 void SortMerge(vector<pair<int, int>>& mas, int left_ind, int mid, int right_ind) {
   int mid1 = mid - left_ind + 1;
   int mid2 = right_ind - mid;
+
   vector<pair<int, int>> left(mid1);
   vector<pair<int, int>> right(mid2);
 
-  for (int i = 0; i < mid1; i++) {
+  for (int i = 0; i < mid1; ++i) {
     left[i] = mas[left_ind + i];
   }
-  for (int i = 0; i < mid2; i++) {
+  for (int i = 0; i < mid2; ++i) {
     right[i] = mas[mid + 1 + i];
   }
 
-  int count_1 = 0;
-  int count_2 = 0;
-  int count_3 = left_ind;
+  size_t count_1 = 0;
+  size_t count_2 = 0;
+  size_t count_3 = left_ind;
 
-  while (count_1 < mid1 && count_2 < mid2) {
+  while (count_1 < static_cast<size_t>(mid1) &&
+         count_2 < static_cast<size_t>(mid2)) {
     if (left[count_1] <= right[count_2]) {
       mas[count_3++] = left[count_1++];
     } else {
       mas[count_3++] = right[count_2++];
     }
   }
-  while (count_1 < mid1) {
+
+  while (count_1 < static_cast<size_t>(mid1)) {
     mas[count_3++] = left[count_1++];
   }
-  while (count_2 < mid2) {
+
+  while (count_2 < static_cast<size_t>(mid2)) {
     mas[count_3++] = right[count_2++];
   }
 }
@@ -51,7 +62,7 @@ vector<pair<int, int>> Intervals(vector<pair<int, int>>& mas) {
   }
 
   res.push_back(mas[0]);
-  for (size_t i = 1; i < mas.size(); i++) {
+  for (size_t i = 1; i < mas.size(); ++i) {
     pair<int, int>& last = res.back();
     if (last.second >= mas[i].first) {
       last.second = max(last.second, mas[i].second);
@@ -68,11 +79,11 @@ int main() {
 
   int size;
   cin >> size;
+
   vector<pair<int, int>> mas(size);
 
-  for (int i = 0; i < size; i++) {
-    int left;
-    int right;
+  for (int i = 0; i < size; ++i) {
+    int left, right;
     cin >> left >> right;
     mas[i] = {left, right};
   }
