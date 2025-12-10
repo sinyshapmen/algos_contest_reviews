@@ -1,4 +1,5 @@
 #include <cmath>
+#include <cstdint>
 #include <deque>
 #include <iostream>
 #include <string>
@@ -50,14 +51,14 @@ int main() {
   ios::sync_with_stdio(false);
   cin.tie(nullptr);
 
-  int requests;
+  uint64_t requests;
   cin >> requests;
   cin.ignore();
 
   deque<int> left;
   deque<int> right;
 
-  for (int i = 0; i < requests; i++) {
+  for (uint64_t i = 0; i < requests; ++i) {
     string request;
     getline(cin, request);
 
