@@ -9,24 +9,24 @@ using std::size_t;
 using std::vector;
 
 void MainSort(vector<uint64_t>& array) {
-  const int bytesCount = 8;
-  const int bitsCount = 256;
+  const uint64_t bytesCount = 8;
+  const uint64_t bitsCount = 256;
   const uint64_t mask = 0xFF;
 
   vector<uint64_t> temp(array.size());
 
-  for (int byteIndex = 0; byteIndex < bytesCount; ++byteIndex) {
+  for (uint64_t byteIndex = 0; byteIndex < bytesCount; ++byteIndex) {
 
     int count[bitsCount] = {0};
 
-    const uint64_t shift = static_cast<uint64_t>(byteIndex) * bytesCount;
+    const uint64_t shift = byteIndex * bytesCount;
 
-    for (uint64_t value : array) {
+    for (auto value : array) {
       const uint64_t index = (value >> shift) & mask;
       ++count[index];
     }
 
-    for (int i = 1; i < bitsCount; ++i) {
+    for (uint64_t i = 1; i < bitsCount; ++i) {
       count[i] += count[i - 1];
     }
 
@@ -53,8 +53,8 @@ int main() {
 
   MainSort(array);
 
-  for (uint64_t value : array) {
-    cout << value << " ";
+  for (auto value : array) {
+    cout << value << ' ';
   }
 
   return 0;

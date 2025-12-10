@@ -10,21 +10,21 @@ using std::vector;
 using std::size_t;
 using std::min;
 
-const int cMod = 10004321;
-const int cCoef1 = 123;
-const int cCoef2 = 45;
+const int cKMod = 10004321;
+const int cKCoef1 = 123;
+const int cKCoef2 = 45;
 
-vector<int> GenMas(int arraySize, int firstValue, int secondValue) {
-  vector<int> array(arraySize);
-  array[0] = firstValue;
+vector<int> GenMas(int array_size, int first_value, int second_value) {
+  vector<int> array(array_size);
+  array[0] = first_value;
 
-  if (arraySize > 1) {
-    array[1] = secondValue;
+  if (array_size > 1) {
+    array[1] = second_value;
   }
 
-  for (int index = 2; index < arraySize; ++index) {
+  for (int index = 2; index < array_size; ++index) {
     array[index] =
-        (array[index - 1] * cCoef1 + array[index - 2] * cCoef2) % cMod;
+        (array[index - 1] * cKCoef1 + array[index - 2] * cKCoef2) % cKMod;
   }
   return array;
 }
@@ -50,11 +50,11 @@ int ChoosePivot(vector<int>& array) {
   vector<int> medians;
   medians.reserve(size / 5 + 1);
 
-  for (size_t startIndex = 0; startIndex < size; startIndex += 5) {
-    size_t endIndex = min(startIndex + 5, size);
+  for (size_t start_index = 0; start_index < size; start_index += 5) {
+    size_t end_index = min(start_index + 5, size);
 
-    vector<int> temp(array.begin() + startIndex,
-                     array.begin() + endIndex);
+    vector<int> temp(array.begin() + start_index,
+                     array.begin() + end_index);
 
     InsertSort(temp);
     medians.push_back(temp[temp.size() / 2]);
@@ -63,60 +63,65 @@ int ChoosePivot(vector<int>& array) {
   return ChoosePivot(medians);
 }
 
-int QuickSelect(vector<int>& array, size_t kthSmallest) {
-  size_t targetIndex = kthSmallest - 1;
+int QuickSelect(vector<int>& array, size_t left, size_t right, size_t target_index) {
 
-  if (array.size() <= 5) {
-    InsertSort(array);
-    return array[targetIndex];
+  if ((right - left) <= 5) {
+    vector<int> temp(array.begin() + left, array.begin() + right);
+    InsertSort(temp);
+    return temp[target_index];
   }
 
-  int pivot = ChoosePivot(array);
+  vector<int> temp(array.begin() + left, array.begin() + right);
+  int pivot = ChoosePivot(temp);
 
-  size_t lessCount = 0;
-  size_t current = 0;
-  size_t greaterCount = array.size();
+  size_t less = left;
+  size_t cur = left;
+  size_t more = right;
 
-  while (current < greaterCount) {
-    if (array[current] < pivot) {
-      swap(array[current], array[lessCount]);
-      ++lessCount;
-      ++current;
-    } else if (array[current] > pivot) {
-      --greaterCount;
-      swap(array[current], array[greaterCount]);
+  while (cur < more) {
+    if (array[cur] < pivot) {
+      swap(array[cur], array[less]);
+      ++less;
+      ++cur;
+    } else if (array[cur] > pivot) {
+      --more;
+      swap(array[cur], array[more]);
     } else {
-      ++current;
+      ++cur;
     }
   }
 
-  if (targetIndex < lessCount) {
-    vector<int> left(array.begin(), array.begin() + lessCount);
-    return QuickSelect(left, targetIndex + 1);
+  if (target_index < less - left) {
+    return QuickSelect(array, left, less, target_index);
   }
 
-  if (targetIndex >= greaterCount) {
-    vector<int> right(array.begin() + greaterCount, array.end());
-    return QuickSelect(right, targetIndex + 1 - greaterCount);
+  if (target_index >= more - left) {
+    return QuickSelect(array, more, right,
+                       target_index - (more - left));
   }
 
   return pivot;
+}
+
+int QuickSelect(vector<int>& array, size_t kth_smallest) {
+  return QuickSelect(array, 0, array.size(), kth_smallest - 1);
 }
 
 int main() {
   ios::sync_with_stdio(false);
   cin.tie(nullptr);
 
-  int arraySize;
-  int kthElement;
-  int firstValue;
-  int secondValue;
+  int array_size;
+  int kth_element;
+  int first_value;
+  int second_value;
 
-  cin >> arraySize >> kthElement >> firstValue >> secondValue;
+  cin >> array_size >> kth_element >> first_value >> second_value;
 
-  vector<int> array = GenMas(arraySize, firstValue, secondValue);
-  int result = QuickSelect(array, static_cast<size_t>(kthElement));
+  vector<int> array = GenMas(array_size, first_value, second_value);
+  int result = QuickSelect(array,
+                   static_cast<size_t>(kth_element));
 
-  cout << result << "\n";
+  cout << result << '\n';
   return 0;
 }
