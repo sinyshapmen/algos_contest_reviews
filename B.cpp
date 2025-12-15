@@ -29,50 +29,45 @@ vector<int> GenMas(int array_size, int first_value, int second_value) {
   return array;
 }
 
-void InsertSort(vector<int>& array) {
-  for (size_t i = 1; i < array.size(); ++i) {
-    size_t pos = i;
-    while (pos > 0 && array[pos] < array[pos - 1]) {
+void InsertSort(vector<int>& array, size_t left, size_t right) {
+  for (size_t cur = left + 1; cur < right; ++cur) {
+    size_t pos = cur;
+    while (pos > left && array[pos] < array[pos - 1]) {
       swap(array[pos], array[pos - 1]);
       --pos;
     }
   }
 }
 
-int ChoosePivot(vector<int>& array) {
-  size_t size = array.size();
+int ChoosePivot(vector<int>& array, size_t left, size_t right) {
+  size_t size = right - left;
 
   if (size <= 5) {
-    InsertSort(array);
-    return array[size / 2];
+    InsertSort(array, left, right);
+    return array[left + size / 2];
   }
 
   vector<int> medians;
-  medians.reserve(size / 5 + 1);
+  medians.reserve((size + 4) / 5);
 
-  for (size_t start_index = 0; start_index < size; start_index += 5) {
-    size_t end_index = min(start_index + 5, size);
+  for (size_t cur = left; cur < right; cur += 5) {
+    size_t block_right = min(cur + 5, right);
 
-    vector<int> temp(array.begin() + start_index,
-                     array.begin() + end_index);
-
-    InsertSort(temp);
-    medians.push_back(temp[temp.size() / 2]);
+    InsertSort(array, cur, block_right);
+    medians.push_back(array[cur + (block_right - cur) / 2]);
   }
 
-  return ChoosePivot(medians);
+  return ChoosePivot(medians, 0, medians.size());
 }
 
 int QuickSelect(vector<int>& array, size_t left, size_t right, size_t target_index) {
 
   if ((right - left) <= 5) {
-    vector<int> temp(array.begin() + left, array.begin() + right);
-    InsertSort(temp);
-    return temp[target_index];
+    InsertSort(array, left, right);
+    return array[left + target_index];
   }
 
-  vector<int> temp(array.begin() + left, array.begin() + right);
-  int pivot = ChoosePivot(temp);
+  int pivot = ChoosePivot(array, left, right);
 
   size_t less = left;
   size_t cur = left;
@@ -96,8 +91,7 @@ int QuickSelect(vector<int>& array, size_t left, size_t right, size_t target_ind
   }
 
   if (target_index >= more - left) {
-    return QuickSelect(array, more, right,
-                       target_index - (more - left));
+    return QuickSelect(array, more, right, target_index - (more - left));
   }
 
   return pivot;
@@ -119,9 +113,7 @@ int main() {
   cin >> array_size >> kth_element >> first_value >> second_value;
 
   vector<int> array = GenMas(array_size, first_value, second_value);
-  int result = QuickSelect(array,
-                   static_cast<size_t>(kth_element));
+  int result = QuickSelect(array, static_cast<size_t>(kth_element));
 
   cout << result << '\n';
-  return 0;
 }
