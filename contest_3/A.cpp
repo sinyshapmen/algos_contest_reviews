@@ -2,17 +2,20 @@
 #include <cmath>
 #include <cstdint>
 #include <iostream>
+#include <limits>
 #include <vector>
 
 using std::cin;
 using std::cout;
 using std::ios;
 using std::vector;
+using std::numeric_limits;
 
 struct SparseTable {
+ private:
   struct Node {
-    int val;
-    int pos;
+    size_t val;
+    size_t pos;
   };
 
   vector<vector<Node>> sparse_;
@@ -24,50 +27,54 @@ struct SparseTable {
     return right;
   }
 
-  explicit SparseTable(const vector<int>& data) {
-    Build(data);
-  }
-
   void Build(const vector<int>& data) {
-    int length = static_cast<int>(data.size());
-    int c_log = static_cast<int>(floor(log2(length)) + 1);
+    size_t length = data.size();
+    size_t c_log = static_cast<size_t>(floor(log2(static_cast<long double>(length)))) + 1;
+
     sparse_.assign(c_log, vector<Node>(length));
 
-    for (int i = 0; i < length; ++i) {
-      sparse_[0][i] = {data[i], i};
+    for (size_t cur = 0; cur < length; ++cur) {
+      sparse_[0][cur] = {static_cast<size_t>(data[cur]), cur};
     }
-    for (int row = 1; row < c_log; ++row) {
-      int half = 1 << (row - 1);
-      for (int i = 0; i + (1 << row) <= length; ++i) {
-        sparse_[row][i] =
-            MergeMin(sparse_[row - 1][i], sparse_[row - 1][i + half]);
+
+    for (size_t row = 1; row < c_log; ++row) {
+      size_t half = static_cast<size_t>(1) << (row - 1);
+      for (size_t cur = 0; cur + (static_cast<size_t>(1) << row) <= length; ++cur) {
+        sparse_[row][cur] = MergeMin(sparse_[row - 1][cur], sparse_[row - 1][cur + half]);
       }
     }
   }
 
-  Node RangeMin(int left, int right) const {
+  Node RangeMin(size_t left, size_t right) const {
     if (left > right) {
-      return {INT_MAX, -1};
+      return {numeric_limits<size_t>::max(), static_cast<size_t>(-1)};
     }
-    int length = right - left + 1;
-    int depth = static_cast<int>(floor(log2(length)));
+
+    size_t length = right - left + 1;
+    size_t depth = static_cast<size_t>(floor(log2(static_cast<long double>(length))));
+
     Node one = sparse_[depth][left];
-    Node two = sparse_[depth][right + 1 - (1 << depth)];
+    Node two = sparse_[depth][right + 1 - (static_cast<size_t>(1) << depth)];
     return MergeMin(one, two);
   }
 
+ public:
+  explicit SparseTable(const vector<int>& data) {
+    Build(data);
+  }
+
   int Query(int left, int right) const {
-    --left;
-    --right;
+    size_t left_index = static_cast<size_t>(left - 1);
+    size_t right_index = static_cast<size_t>(right - 1);
 
-    Node ovr_min = RangeMin(left, right);
-    int p = ovr_min.pos;
+    Node ovr_min = RangeMin(left_index, right_index);
+    size_t pos = ovr_min.pos;
 
-    Node left_min = RangeMin(left, p - 1);
-    Node right_min = RangeMin(p + 1, right);
+    Node left_min = RangeMin(left_index, pos - 1);
+    Node right_min = RangeMin(pos + 1, right_index);
 
     Node ans = MergeMin(left_min, right_min);
-    return ans.val;
+    return static_cast<int>(ans.val);
   }
 };
 
@@ -75,18 +82,18 @@ int main() {
   ios::sync_with_stdio(false);
   cin.tie(nullptr);
 
-  int size;
-  int queries;
+  size_t size;
+  size_t queries;
   cin >> size >> queries;
 
   vector<int> data(size);
-  for (uint64_t i = 0; i < size; ++i) {
-    cin >> data[i];
+  for (size_t cur = 0; cur < size; ++cur) {
+    cin >> data[cur];
   }
 
   SparseTable st(data);
 
-  for (uint64_t _ = 0; _ < queries; ++_) {
+  for (size_t cur = 0; cur < queries; ++cur) {
     int left;
     int right;
     cin >> left >> right;
