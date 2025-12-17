@@ -15,14 +15,16 @@ using std::vector;
 
 class SkipList {
  private:
-  static constexpr int cMaxLevel = 20;
+  static constexpr size_t cMaxLevel = 20;
   static constexpr double cProbability = 0.5;
 
   struct Node {
     int key;
     vector<Node*> next;
 
-    explicit Node(int k, int level) : key(k), next(level, nullptr) {}
+    Node(int key_val, size_t level)
+        : key(key_val), next(level, nullptr) {
+    }
   };
 
   vector<unique_ptr<Node>> storage_;
@@ -30,16 +32,17 @@ class SkipList {
   size_t level_;
   mt19937 rng_;
 
-  int RandomLevel() {
-    int lvl = 1;
+  size_t RandomLevel() {
+    size_t cur_level = 1;
     uniform_real_distribution<double> dist(0.0, 1.0);
-    while (dist(rng_) < cProbability && lvl < cMaxLevel) {
-      ++lvl;
+
+    while (cur_level < cMaxLevel && dist(rng_) < cProbability) {
+      ++cur_level;
     }
-    return lvl;
+    return cur_level;
   }
 
-  Node* NewNode(int key, int level) {
+  Node* NewNode(int key, size_t level) {
     storage_.push_back(make_unique<Node>(key, level));
     return storage_.back().get();
   }
@@ -51,11 +54,14 @@ class SkipList {
 
   bool Contains(int key) const {
     Node* cur = head_;
-    for (size_t i = level_; i-- > 0;) {
-      while (cur->next[i] != nullptr && cur->next[i]->key < key) {
-        cur = cur->next[i];
+
+    for (size_t cur_level = level_; cur_level-- > 0;) {
+      while (cur->next[cur_level] != nullptr &&
+             cur->next[cur_level]->key < key) {
+        cur = cur->next[cur_level];
       }
     }
+
     cur = cur->next[0];
     return cur != nullptr && cur->key == key;
   }
@@ -64,11 +70,12 @@ class SkipList {
     vector<Node*> update(cMaxLevel, nullptr);
     Node* cur = head_;
 
-    for (size_t i = level_; i-- > 0;) {
-      while (cur->next[i] != nullptr && cur->next[i]->key < key) {
-        cur = cur->next[i];
+    for (size_t cur_level = level_; cur_level-- > 0;) {
+      while (cur->next[cur_level] != nullptr &&
+             cur->next[cur_level]->key < key) {
+        cur = cur->next[cur_level];
       }
-      update[i] = cur;
+      update[cur_level] = cur;
     }
 
     cur = cur->next[0];
@@ -76,18 +83,19 @@ class SkipList {
       return;
     }
 
-    size_t new_level = static_cast<size_t>(RandomLevel());
+    size_t new_level = RandomLevel();
+
     if (new_level > level_) {
-      for (size_t i = level_; i < new_level; ++i) {
-        update[i] = head_;
+      for (size_t cur_level = level_; cur_level < new_level; ++cur_level) {
+        update[cur_level] = head_;
       }
       level_ = new_level;
     }
 
-    Node* new_node = NewNode(key, static_cast<int>(new_level));
-    for (size_t i = 0; i < new_level; ++i) {
-      new_node->next[i] = update[i]->next[i];
-      update[i]->next[i] = new_node;
+    Node* new_node = NewNode(key, new_level);
+    for (size_t cur_level = 0; cur_level < new_level; ++cur_level) {
+      new_node->next[cur_level] = update[cur_level]->next[cur_level];
+      update[cur_level]->next[cur_level] = new_node;
     }
   }
 
@@ -95,11 +103,12 @@ class SkipList {
     vector<Node*> update(cMaxLevel, nullptr);
     Node* cur = head_;
 
-    for (size_t i = level_; i-- > 0;) {
-      while (cur->next[i] != nullptr && cur->next[i]->key < key) {
-        cur = cur->next[i];
+    for (size_t cur_level = level_; cur_level-- > 0;) {
+      while (cur->next[cur_level] != nullptr &&
+             cur->next[cur_level]->key < key) {
+        cur = cur->next[cur_level];
       }
-      update[i] = cur;
+      update[cur_level] = cur;
     }
 
     cur = cur->next[0];
@@ -107,11 +116,11 @@ class SkipList {
       return;
     }
 
-    for (size_t i = 0; i < level_; ++i) {
-      if (update[i]->next[i] != cur) {
+    for (size_t cur_level = 0; cur_level < level_; ++cur_level) {
+      if (update[cur_level]->next[cur_level] != cur) {
         break;
       }
-      update[i]->next[i] = cur->next[i];
+      update[cur_level]->next[cur_level] = cur->next[cur_level];
     }
   }
 };
@@ -124,33 +133,20 @@ int main() {
 
   SkipList set;
 
-  size_t q;
+  size_t q = 0;
   cin >> q;
 
-  for (size_t i = 0; i < q; ++i) {
-    char c;
-    int x;
-    cin >> c >> x;
+  for (size_t cur = 0; cur < q; ++cur) {
+    char cmd_ = 0;
+    int value = 0;
+    cin >> cmd_char >> value;
 
-    Command cmd;
-    if (c == '+') {
-      cmd = Command::Insert;
-    } else if (c == '-') {
-      cmd = Command::Erase;
+    if (cmd_char == '+') {
+      set.Insert(value);
+    } else if (cmd_char == '-') {
+      set.Erase(value);
     } else {
-      cmd = Command::Contains;
-    }
-
-    switch (cmd) {
-      case Command::Insert:
-        set.Insert(x);
-        break;
-      case Command::Erase:
-        set.Erase(x);
-        break;
-      case Command::Contains:
-        cout << (set.Contains(x) ? "YES\n" : "NO\n");
-        break;
+      cout << (set.Contains(value) ? "YES\n" : "NO\n");
     }
   }
 }

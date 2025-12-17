@@ -116,7 +116,7 @@ class HashTable {
     Rehash();
   }
 
-  string Find(const string& str) { return IsElem(str) ? "YES" : "NO"; }
+  bool Find(const string& str) { return IsElem(str) ? true : false; }
 };
 
 enum class Command { Insert, Find };
@@ -147,7 +147,7 @@ int main() {
         data.Insert(str);
         break;
       case Command::Find:
-        cout << data.Find(str) << '\n';
+        cout << (data.Find(str) ? "YES" : "NO") << '\n';
         break;
     }
   }
