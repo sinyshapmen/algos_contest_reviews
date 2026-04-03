@@ -16,61 +16,60 @@ vector<int> GetDp(const vector<int>& pts) {
   vector<int> dp(sz);
 
   for (size_t i = 0; i < sz; ++i) {
-    if (tail.empty()) {
-      tail.push_back(pts[i]);
-      dp[i] = 1;
-    } else {
-      auto pos = lower_bound(tail.begin(), tail.end(), pts[i], greater<int>());
+    auto pos = lower_bound(tail.begin(), tail.end(), pts[i], greater<int>());
 
-      if (pos == tail.end()) {
-        int idx = tail.size();
-        tail.push_back(pts[i]);
-        dp[i] = idx + 1;
-      } else {
-        *pos = pts[i];
-        dp[i] = pos - tail.begin() + 1;
-      }
+    if (pos == tail.end()) {
+      tail.push_back(pts[i]);
+      dp[i] = static_cast<int>(tail.size());
+    } else {
+      *pos = pts[i];
+      dp[i] = static_cast<int>(pos - tail.begin() + 1);
     }
   }
   return dp;
 }
 
-vector<int> GetPts(const vector<int>& dp) {
-  if (dp.size() == 1) {
-    vector<int> res(1);
-    res[0] = 1;
-    return res;
+vector<size_t> GetIndices(const vector<int>& dp) {
+  if (dp.empty()) {
+    return {};
   }
-  vector<int> res;
+  
+  vector<size_t> res;
   int cur_len = *max_element(dp.begin(), dp.end());
-  for (size_t i = dp.size() - 1; i > 0; --i) {
-    if (dp[i] == cur_len) {
-      res.push_back(static_cast<int>(i) + 1);
+  
+  for (size_t i = dp.size(); i > 0; --i) {
+    if (dp[i - 1] == cur_len) {
+      res.push_back(i);
       --cur_len;
     }
+    if (cur_len == 0) {
+      break;
+    }
   }
-  if (cur_len == 1) {
-    res.push_back(1);
-  }
+  
   reverse(res.begin(), res.end());
   return res;
 }
 
-int main() {
-  size_t sz;
-  cin >> sz;
-  vector<int> pts(sz);
+void Solve(size_t sz) {
 
+  vector<int> pts(sz);
   for (size_t i = 0; i < sz; ++i) {
     cin >> pts[i];
   }
 
   vector<int> dp = GetDp(pts);
-  vector<int> out = GetPts(dp);
+  vector<size_t> out = GetIndices(dp);
 
-  int max_len = *max_element(dp.begin(), dp.end());
-  cout << max_len << "\n";
-  for (int x : out) {
-    cout << x << " ";
+  cout << out.size() << "\n";
+  for (size_t i = 0; i < out.size(); ++i) {
+    cout << out[i] << "";
   }
+}
+
+int main() {
+  size_t sz;
+  cin >> sz;
+
+  Solve(sz);
 }

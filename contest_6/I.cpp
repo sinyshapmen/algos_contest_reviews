@@ -2,6 +2,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <limits>
 
 using std::cin;
 using std::cout;
@@ -9,24 +10,19 @@ using std::min;
 using std::string;
 using std::vector;
 
-const int cInf = 1e9;
+const int cInf = std::numeric_limits<int>::max();
 
-int main() {
-  string fir;
-  string sec;
-  int k;
-  cin >> fir >> sec >> k;
-
-  int n = static_cast<int>(fir.size());
-  int m = static_cast<int>(sec.size());
+int Solve(const string& fir, const string& sec, size_t k) {
+  size_t n = fir.size();
+  size_t m = sec.size();
   vector<vector<vector<int>>> dp(
       n + 1, vector<vector<int>>(m + 1, vector<int>(k + 1, cInf)));
 
   dp[0][0][0] = 0;
 
-  for (int i = 0; i <= n; ++i) {
-    for (int j = 0; j <= m; ++j) {
-      for (int d = 0; d <= k; ++d) {
+  for (size_t i = 0; i <= n; ++i) {
+    for (size_t j = 0; j <= m; ++j) {
+      for (size_t d = 0; d <= k; ++d) {
         if (dp[i][j][d] == cInf) {
           continue;
         }
@@ -52,13 +48,25 @@ int main() {
   }
 
   int ans = cInf;
-  for (int d = 0; d <= k; ++d) {
+  for (size_t d = 0; d <= k; ++d) {
     ans = min(ans, dp[n][m][d]);
   }
 
-  if (ans == cInf) {
+  return ans;
+}
+
+int main() {
+  string fir;
+  string sec;
+  size_t k;
+
+  cin >> fir >> sec >> k;
+
+  int res = Solve(fir, sec, k);
+
+  if (res == cInf) {
     cout << -1;
   } else {
-    cout << ans;
+    cout << res;
   }
 }
