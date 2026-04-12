@@ -10,13 +10,13 @@ using std::vector;
 class Bag {
  public:
   Bag(size_t item, size_t size) : items_(item), size_(size) {
-    table_.resize(items_ + 1, vector<int>(size_ + 1, 0));
+    table_.resize(items_ + 1, vector<int>(size_ + 1));
   }
 
   void CreateDp(const vector<int>& prices, const vector<int>& weights) {
     for (size_t k = 1; k <= items_; ++k) {
       for (size_t s = 1; s <= size_; ++s) {
-        if (s >= static_cast<size_t>(weights[k - 1])) {
+        if (s >= weights[k - 1]) {
           table_[k][s] = max(table_[k - 1][s],
                              table_[k - 1][s - weights[k - 1]] + prices[k - 1]);
         } else {
