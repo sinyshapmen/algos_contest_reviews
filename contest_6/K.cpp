@@ -20,10 +20,10 @@ vector<int> GetDp(const vector<int>& pts) {
 
     if (pos == tail.end()) {
       tail.push_back(pts[i]);
-      dp[i] = static_cast<int>(tail.size());
+      dp[i] = tail.size();
     } else {
       *pos = pts[i];
-      dp[i] = static_cast<int>(pos - tail.begin() + 1);
+      dp[i] = pos - tail.begin() + 1;
     }
   }
   return dp;
@@ -63,7 +63,7 @@ void Solve(size_t sz) {
 
   cout << out.size() << "\n";
   for (size_t i = 0; i < out.size(); ++i) {
-    cout << out[i] << "";
+    cout << out[i] << " ";
   }
 }
 
