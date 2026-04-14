@@ -1,74 +1,98 @@
 #include <algorithm>
 #include <iostream>
 #include <vector>
+
 using std::cin;
 using std::cout;
 using std::vector;
 
-vector<vector<int>> adj;
-vector<vector<int>> r_adj;
-vector<int> color;
-vector<bool> hist;
-vector<int> res;
-vector<int> comp;
+class Graph {
+ public:
+  explicit Graph(size_t n)
+      : n_(n),
+        adj_(n_ + 1),
+        rev_adj_(n_ + 1),
+        color_(n_ + 1, 0),
+        used_(n_ + 1, false),
+        comp_(n_ + 1, 0) {}
 
-void Dfs1(int v) {
-  color[v] = 1;
-  for (int u : adj[v]) {
-    if (color[u] == 0) {
-      Dfs1(u);
+  void AddEdge(size_t from, size_t to) {
+    adj_[from].push_back(to);
+    rev_adj_[to].push_back(from);
+  }
+
+  size_t BuildScc() {
+    for (size_t vertex = 1; vertex <= n_; ++vertex) {
+      if (color_[vertex] == 0) {
+        Dfs1(vertex);
+      }
+    }
+
+    size_t comp_cnt = 0;
+    for (size_t idx = order_.size(); idx > 0; --idx) {
+      size_t vertex = order_[idx - 1];
+      if (!used_[vertex]) {
+        ++comp_cnt;
+        Dfs2(vertex, comp_cnt);
+      }
+    }
+    return comp_cnt;
+  }
+
+  const vector<size_t>& GetComp() const {
+    return comp_;
+  }
+
+ private:
+  void Dfs1(size_t vertex) {
+    color_[vertex] = 1;
+    for (size_t to : adj_[vertex]) {
+      if (color_[to] == 0) {
+        Dfs1(to);
+      }
+    }
+    color_[vertex] = 2;
+    order_.push_back(vertex);
+  }
+
+  void Dfs2(size_t vertex, size_t comp_id) {
+    used_[vertex] = true;
+    comp_[vertex] = comp_id;
+    for (size_t to : rev_adj_[vertex]) {
+      if (!used_[to]) {
+        Dfs2(to, comp_id);
+      }
     }
   }
-  color[v] = 2;
-  res.push_back(v);
-}
 
-void Dfs2(int v, int c) {
-  hist[v] = true;
-  comp[v] = c;
-  for (int u : r_adj[v]) {
-    if (!hist[u]) {
-      Dfs2(u, c);
-    }
-  }
-}
+  size_t n_;
+  vector<vector<size_t>> adj_;
+  vector<vector<size_t>> rev_adj_;
+  vector<int> color_;
+  vector<bool> used_;
+  vector<size_t> order_;
+  vector<size_t> comp_;
+};
 
 int main() {
-  int n;
-  int m;
+  size_t n;
+  size_t m;
   cin >> n >> m;
 
-  adj.resize(n + 1);
-  r_adj.resize(n + 1);
-  color.resize(n + 1, 0);
-  hist.resize(n + 1, false);
-  comp.resize(n + 1, 0);
+  Graph graph(n);
 
-  for (int i = 0; i < m; ++i) {
-    int u;
-    int v;
-    cin >> u >> v;
-    adj[u].push_back(v);
-    r_adj[v].push_back(u);
+  for (size_t i = 0; i < m; ++i) {
+    size_t from;
+    size_t to;
+    cin >> from >> to;
+    graph.AddEdge(from, to);
   }
 
-  for (int v = 1; v <= n; ++v) {
-    if (color[v] == 0) {
-      Dfs1(v);
-    }
-  }
+  size_t comp_cnt = graph.BuildScc();
+  const vector<size_t>& comp = graph.GetComp();
 
-  int cnt = 0;
-  for (int i = res.size() - 1; i >= 0; --i) {
-    int v = res[i];
-    if (!hist[v]) {
-      ++cnt;
-      Dfs2(v, cnt);
-    }
-  }
-
-  cout << cnt << '\n';
-  for (int v = 1; v <= n; ++v) {
-    cout << comp[v] << ' ';
+  cout << comp_cnt << '\n';
+  for (size_t vertex = 1; vertex <= n; ++vertex) {
+    cout << comp[vertex] << ' ';
   }
 }

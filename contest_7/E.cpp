@@ -9,60 +9,86 @@ using std::pair;
 using std::sort;
 using std::vector;
 
-vector<vector<pair<int, int>>> adj;
-vector<int> pos;
-vector<int> low;
-int timer = 0;
-vector<int> ans;
+class Graph {
+ public:
+  explicit Graph(size_t n)
+      : n_(n),
+        adj_(n_ + 1),
+        tin_(n_ + 1, 0),
+        low_(n_ + 1, 0),
+        used_(n_ + 1, false),
+        timer_(0) {}
 
-void Dfs(int v, int parent) {
-  pos[v] = low[v] = timer++;
-  for (int i = 0; i < (int)adj[v].size(); i++) {
-    int u = adj[v][i].first;
-    int path = adj[v][i].second;
+  void AddEdge(size_t from, size_t to, size_t edge_id) {
+    adj_[from].push_back({to, edge_id});
+    adj_[to].push_back({from, edge_id});
+  }
 
-    if (path == parent) {
-      continue;
-    }
-    if (pos[u] != -1) {
-      low[v] = min(low[v], pos[u]);
-    } else {
-      Dfs(u, path);
-      low[v] = min(low[v], low[u]);
-      if (low[u] > pos[v]) {
-        ans.push_back(path);
+  void FindBridges() {
+    for (size_t vertex = 1; vertex <= n_; ++vertex) {
+      if (!used_[vertex]) {
+        Dfs(vertex, 0);
       }
     }
   }
-}
 
-int main() {
-  int n;
-  int m;
-  cin >> n >> m;
-
-  adj.resize(n + 1);
-  pos.assign(n + 1, -1);
-  low.assign(n + 1, -1);
-
-  for (int i = 1; i <= m; ++i) {
-    int u;
-    int v;
-    cin >> u >> v;
-    adj[u].push_back({v, i});
-    adj[v].push_back({u, i});
+  vector<size_t> GetBridges() {
+    sort(bridges_.begin(), bridges_.end());
+    return bridges_;
   }
 
-  for (int i = 1; i <= n; ++i) {
-    if (pos[i] == -1) {
-      Dfs(i, -1);
+ private:
+  void Dfs(size_t vertex, size_t parent_edge) {
+    used_[vertex] = true;
+    tin_[vertex] = low_[vertex] = ++timer_;
+
+    for (size_t idx = 0; idx < adj_[vertex].size(); ++idx) {
+      size_t to = adj_[vertex][idx].first;
+      size_t edge_id = adj_[vertex][idx].second;
+
+      if (edge_id == parent_edge) {
+        continue;
+      }
+      if (used_[to]) {
+        low_[vertex] = min(low_[vertex], tin_[to]);
+      } else {
+        Dfs(to, edge_id);
+        low_[vertex] = min(low_[vertex], low_[to]);
+        if (low_[to] > tin_[vertex]) {
+          bridges_.push_back(edge_id);
+        }
+      }
     }
   }
 
-  sort(ans.begin(), ans.end());
+  size_t n_;
+  vector<vector<pair<size_t, size_t>>> adj_;
+  vector<size_t> tin_;
+  vector<size_t> low_;
+  vector<bool> used_;
+  size_t timer_;
+  vector<size_t> bridges_;
+};
+
+int main() {
+  size_t n;
+  size_t m;
+  cin >> n >> m;
+
+  Graph graph(n);
+
+  for (size_t edge_id = 1; edge_id <= m; ++edge_id) {
+    size_t from;
+    size_t to;
+    cin >> from >> to;
+    graph.AddEdge(from, to, edge_id);
+  }
+
+  graph.FindBridges();
+  vector<size_t> ans = graph.GetBridges();
 
   cout << ans.size() << "\n";
-  for (int i = 0; i < (int)ans.size(); ++i) {
+  for (size_t i = 0; i < ans.size(); ++i) {
     cout << ans[i] << "\n";
   }
 }
