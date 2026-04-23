@@ -5,7 +5,6 @@
 using std::cin;
 using std::cout;
 using std::min;
-using std::pair;
 using std::sort;
 using std::vector;
 
@@ -14,9 +13,7 @@ class Graph {
   explicit Graph(size_t n)
       : n_(n),
         adj_(n_ + 1),
-        tin_(n_ + 1, 0),
-        low_(n_ + 1, 0),
-        used_(n_ + 1, false),
+        vertices_(n_ + 1),
         timer_(0) {}
 
   void AddEdge(size_t from, size_t to, size_t edge_id) {
@@ -26,8 +23,8 @@ class Graph {
 
   void FindBridges() {
     for (size_t vertex = 1; vertex <= n_; ++vertex) {
-      if (!used_[vertex]) {
-        Dfs(vertex, 0);
+      if (!vertices_[vertex].used) {
+        FindBridgesDfs(vertex, 0);
       }
     }
   }
@@ -38,34 +35,42 @@ class Graph {
   }
 
  private:
-  void Dfs(size_t vertex, size_t parent_edge) {
-    used_[vertex] = true;
-    tin_[vertex] = low_[vertex] = ++timer_;
+  struct Edge {
+    size_t to;
+    size_t id;
+  };
 
-    for (size_t idx = 0; idx < adj_[vertex].size(); ++idx) {
-      size_t to = adj_[vertex][idx].first;
-      size_t edge_id = adj_[vertex][idx].second;
+  struct Vertex {
+    size_t tin = 0;
+    size_t low = 0;
+    bool used{};
+  };
 
-      if (edge_id == parent_edge) {
+  void FindBridgesDfs(size_t vertex, size_t parent_edge_id) {
+    vertices_[vertex].used = true;
+    vertices_[vertex].tin = vertices_[vertex].low = ++timer_;
+
+    for (size_t edge_index = 0; edge_index < adj_[vertex].size(); ++edge_index) {
+      const Edge& edge = adj_[vertex][edge_index];
+
+      if (edge.id == parent_edge_id) {
         continue;
       }
-      if (used_[to]) {
-        low_[vertex] = min(low_[vertex], tin_[to]);
+      if (vertices_[edge.to].used) {
+        vertices_[vertex].low = min(vertices_[vertex].low, vertices_[edge.to].tin);
       } else {
-        Dfs(to, edge_id);
-        low_[vertex] = min(low_[vertex], low_[to]);
-        if (low_[to] > tin_[vertex]) {
-          bridges_.push_back(edge_id);
+        FindBridgesDfs(edge.to, edge.id);
+        vertices_[vertex].low = min(vertices_[vertex].low, vertices_[edge.to].low);
+        if (vertices_[edge.to].low > vertices_[vertex].tin) {
+          bridges_.push_back(edge.id);
         }
       }
     }
   }
 
   size_t n_;
-  vector<vector<pair<size_t, size_t>>> adj_;
-  vector<size_t> tin_;
-  vector<size_t> low_;
-  vector<bool> used_;
+  vector<vector<Edge>> adj_;
+  vector<Vertex> vertices_;
   size_t timer_;
   vector<size_t> bridges_;
 };
