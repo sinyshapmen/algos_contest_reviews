@@ -1,4 +1,5 @@
 #include <iostream>
+#include <limits>
 #include <queue>
 #include <vector>
 
@@ -9,66 +10,98 @@ using std::pair;
 using std::priority_queue;
 using std::vector;
 
-const int cInf = 1e9;
-const int cNull = 2009000999;
+class Graph {
+ public:
+  explicit Graph(size_t n) : vertices_(n), adj_(n) {}
 
-vector<int> GetDists(int n, int s, vector<vector<pair<int, int>>>& db) {
-  vector<int> dists(n, cInf);
-  dists[s] = 0;
+  void AddUndirectedEdge(size_t from, size_t to, int weight) {
+    AddDirectedEdge(from, to, weight);
+    AddDirectedEdge(to, from, weight);
+  }
 
-  priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> pq;
-  pq.push({0, s});
+  vector<long long> BuildShortestPaths(size_t start) const {
+    const long long kInf = std::numeric_limits<long long>::max() / 4;
 
-  while (!pq.empty()) {
-    auto [ds, u] = pq.top();
-    pq.pop();
+    vector<long long> dist(vertices_.size(), kInf);
+    dist[start] = 0;
 
-    if (ds > dists[u]) {
-      continue;
-    }
+    priority_queue<pair<long long, size_t>, vector<pair<long long, size_t>>, greater<>> pq;
+    pq.push({0, start});
 
-    for (auto [v, wgh] : db[u]) {
-      if (dists[u] + wgh < dists[v]) {
-        dists[v] = dists[u] + wgh;
-        pq.push({dists[v], v});
+    while (!pq.empty()) {
+      auto [cur_dist, from] = pq.top();
+      pq.pop();
+
+      if (cur_dist > dist[from]) {
+        continue;
+      }
+
+      for (const Edge& edge : adj_[from]) {
+        if (dist[from] + edge.weight < dist[edge.to]) {
+          dist[edge.to] = dist[from] + edge.weight;
+          pq.push({dist[edge.to], edge.to});
+        }
       }
     }
+
+    return dist;
   }
 
-  for (int i = 0; i < n; ++i) {
-    if (dists[i] == cInf) {
-      dists[i] = cNull;
-    }
+ private:
+  struct Edge {
+    size_t to;
+    int weight;
+  };
+
+  struct Vertex {
+    size_t tin = 0;
+    size_t tout = 0;
+  };
+
+  void AddDirectedEdge(size_t from, size_t to, int weight) {
+    adj_[from].push_back({to, weight});
   }
 
-  return dists;
+  vector<Vertex> vertices_;
+  vector<vector<Edge>> adj_;
+};
+
+vector<long long> SolveShortestPaths(const Graph& graph, size_t start) {
+  return graph.BuildShortestPaths(start);
 }
 
 int main() {
-  int tests;
+  const long long kNull = 2009000999;
+
+  size_t tests;
   cin >> tests;
 
-  while (tests-- != 0) {
-    int n;
-    int m;
+  for (size_t test_id = 0; test_id < tests; ++test_id) {
+    size_t n;
+    size_t m;
     cin >> n >> m;
 
-    vector<vector<pair<int, int>>> db(n);
-    for (int i = 0; i < m; ++i) {
-      int u;
-      int v;
-      int c;
-      cin >> u >> v >> c;
-      db[u].push_back({v, c});
-      db[v].push_back({u, c});
+    Graph graph(n);
+    for (size_t i = 0; i < m; ++i) {
+      size_t from;
+      size_t to;
+      int weight;
+      cin >> from >> to >> weight;
+      graph.AddUndirectedEdge(from, to, weight);
     }
 
-    int s;
-    cin >> s;
+    size_t start;
+    cin >> start;
 
-    vector<int> dists = GetDists(n, s, db);
-    for (int i = 0; i < n; ++i) {
-      cout << dists[i] << " ";
+    vector<long long> dist = SolveShortestPaths(graph, start);
+    for (size_t vertex = 0; vertex < n; ++vertex) {
+      if (dist[vertex] >= std::numeric_limits<long long>::max() / 8) {
+        cout << kNull;
+      } else {
+        cout << dist[vertex];
+      }
+      cout << ' ';
     }
+    cout << '\n';
   }
 }

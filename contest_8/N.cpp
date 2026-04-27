@@ -8,53 +8,68 @@ using std::sort;
 using std::vector;
 
 struct Edge {
-  int u;
-  int v;
+  size_t from;
+  size_t to;
   int weight;
 
   bool operator<(const Edge& other) const { return weight < other.weight; }
 };
 
-int FindSet(int v, vector<int>& parent) {
-  if (v == parent[v]) {
-    return v;
+class Dsu {
+ public:
+  explicit Dsu(size_t n) : vertices_(n + 1) {
+    for (size_t vertex = 1; vertex <= n; ++vertex) {
+      vertices_[vertex].parent = vertex;
+    }
   }
-  return parent[v] = FindSet(parent[v], parent);
-}
 
-bool UnionSets(int a, int b, vector<int>& parent) {
-  a = FindSet(a, parent);
-  b = FindSet(b, parent);
-  if (a != b) {
-    parent[b] = a;
+  bool Unite(size_t left, size_t right) {
+    left = Find(left);
+    right = Find(right);
+    if (left == right) {
+      return false;
+    }
+
+    if (vertices_[left].rank < vertices_[right].rank) {
+      std::swap(left, right);
+    }
+
+    vertices_[right].parent = left;
+    if (vertices_[left].rank == vertices_[right].rank) {
+      ++vertices_[left].rank;
+    }
     return true;
   }
-  return false;
-}
 
-int main() {
-  int n;
-  int m;
-  cin >> n >> m;
+ private:
+  struct Vertex {
+    size_t parent = 0;
+    size_t rank = 0;
+    size_t tin = 0;
+    size_t tout = 0;
+  };
 
-  vector<Edge> edges(m);
-  for (int i = 0; i < m; ++i) {
-    cin >> edges[i].u >> edges[i].v >> edges[i].weight;
+  size_t Find(size_t vertex) {
+    if (vertices_[vertex].parent == vertex) {
+      return vertex;
+    }
+    vertices_[vertex].parent = Find(vertices_[vertex].parent);
+    return vertices_[vertex].parent;
   }
 
+  vector<Vertex> vertices_;
+};
+
+long long SolveMstWeight(size_t n, vector<Edge>& edges) {
   sort(edges.begin(), edges.end());
 
-  vector<int> parent(n + 1);
-  for (int i = 1; i <= n; ++i) {
-    parent[i] = i;
-  }
+  Dsu dsu(n);
+  long long mst_weight = 0;
+  size_t edges_cnt = 0;
 
-  long long ost_weight = 0;
-  int edges_cnt = 0;
-
-  for (int i = 0; i < m; ++i) {
-    if (UnionSets(edges[i].u, edges[i].v, parent)) {
-      ost_weight += edges[i].weight;
+  for (size_t i = 0; i < edges.size(); ++i) {
+    if (dsu.Unite(edges[i].from, edges[i].to)) {
+      mst_weight += edges[i].weight;
       ++edges_cnt;
       if (edges_cnt == n - 1) {
         break;
@@ -62,5 +77,19 @@ int main() {
     }
   }
 
-  cout << ost_weight;
+  return mst_weight;
+}
+
+int main() {
+  size_t n;
+  size_t m;
+  cin >> n >> m;
+
+  vector<Edge> edges(m);
+  for (size_t i = 0; i < m; ++i) {
+    cin >> edges[i].from >> edges[i].to >> edges[i].weight;
+  }
+
+  long long mst_weight = SolveMstWeight(n, edges);
+  cout << mst_weight;
 }
