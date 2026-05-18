@@ -9,20 +9,20 @@ using std::min;
 using std::queue;
 using std::vector;
 
-struct Edge {
-  int to;
-  long long capacity;
-  long long flow;
-  int rev;
-  int id;
-};
-
 class Graph {
  private:
-  int n_;
+  struct Edge {
+    size_t to;
+    long long capacity;
+    long long flow;
+    size_t rev;
+    int id;
+  };
+
+  size_t n_;
   vector<vector<Edge>> adj_;
   vector<int> level_;
-  vector<int> ptr_;
+  vector<size_t> ptr_;
 
   bool Bfs(int start, int end, long long delta) {
     fill(level_.begin(), level_.end(), -1);
@@ -36,23 +36,23 @@ class Graph {
       for (const auto& e : adj_[u]) {
         if (e.capacity - e.flow >= delta && level_[e.to] == -1) {
           level_[e.to] = level_[u] + 1;
-          q.push(e.to);
+          q.push(static_cast<int>(e.to));
         }
       }
     }
     return level_[end] != -1;
   }
 
-  long long Dfs(int u, int end, long long pushed, long long delta) {
-    if (pushed == 0 || u == end) {
+  long long Dfs(size_t u, int end, long long pushed, long long delta) {
+    if (pushed == 0 || static_cast<int>(u) == end) {
       return pushed;
     }
-    for (int& i = ptr_[u]; i < static_cast<int>(adj_[u].size()); ++i) {
+    for (size_t& i = ptr_[u]; i < adj_[u].size(); ++i) {
       Edge& e = adj_[u][i];
-      int v = e.to;
+      size_t v = e.to;
 
       if (level_[v] == level_[u] + 1 && e.capacity - e.flow >= delta) {
-        long long tr = Dfs(v, end, min(pushed, e.capacity - e.flow), delta);
+        long long tr = Dfs(v, end, std::min(pushed, e.capacity - e.flow), delta);
         if (tr == 0) {
           continue;
         }
@@ -65,15 +65,16 @@ class Graph {
   }
 
  public:
-  Graph(int n) : n_(n) {
+  explicit Graph(size_t n) : n_(n) {
     adj_.resize(n + 1);
     level_.resize(n + 1);
     ptr_.resize(n + 1);
   }
 
-  void Add(int u, int v, long long c, int id) {
-    adj_[u].push_back({v, c, 0, static_cast<int>(adj_[v].size()), id});
-    adj_[v].push_back({u, 0, 0, static_cast<int>(adj_[u].size()) - 1, -1});
+  void Add(size_t u, size_t v, long long c, int id) {
+    size_t rev_u = adj_[v].size();
+    adj_[u].push_back({v, c, 0, rev_u, id});
+    adj_[v].push_back({u, 0, 0, adj_[u].size() - 1, -1});
   }
 
   long long Solve(int start, int end) {
@@ -94,7 +95,7 @@ class Graph {
 
   vector<long long> GetFlows(int m) {
     vector<long long> res(m);
-    for (int i = 1; i <= n_; ++i) {
+    for (size_t i = 1; i <= n_; ++i) {
       for (const auto& e : adj_[i]) {
         if (e.id != -1) {
           res[e.id] = e.flow;

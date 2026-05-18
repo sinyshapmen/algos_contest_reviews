@@ -7,16 +7,16 @@ using std::cout;
 using std::min;
 using std::vector;
 
-struct Edge {
-  int to;
-  int capacity;
-  int flow;
-  int cost;
-  int rev;
-};
-
 class Graph {
  private:
+  struct Edge {
+    size_t to;
+    int capacity;
+    int flow;
+    int cost;
+    size_t rev;
+  };
+
   int n_;
   vector<vector<Edge>> adj_;
   vector<long long> dist_;
@@ -40,14 +40,14 @@ class Graph {
       q.pop();
       in_queue[u] = false;
 
-      for (int i = 0; i < static_cast<int>(adj_[u].size()); ++i) {
+      for (size_t i = 0; i < adj_[u].size(); ++i) {
         Edge& e = adj_[u][i];
         if (e.capacity - e.flow > 0 && dist_[e.to] > dist_[u] + e.cost) {
           dist_[e.to] = dist_[u] + e.cost;
           parent_node_[e.to] = u;
-          parent_edge_[e.to] = i;
+          parent_edge_[e.to] = static_cast<int>(i);
           if (!in_queue[e.to]) {
-            q.push(e.to);
+            q.push(static_cast<int>(e.to));
             in_queue[e.to] = true;
           }
         }
@@ -57,11 +57,12 @@ class Graph {
   }
 
  public:
-  Graph(int n) : n_(n) { adj_.resize(n + 1); }
+  explicit Graph(int n) : n_(n) { adj_.resize(n + 1); }
 
   void Add(int u, int v, int c, int w) {
-    adj_[u].push_back({v, c, 0, w, static_cast<int>(adj_[v].size())});
-    adj_[v].push_back({u, 0, 0, -w, static_cast<int>(adj_[u].size()) - 1});
+    size_t rev_u = adj_[v].size();
+    adj_[u].push_back({static_cast<size_t>(v), c, 0, w, rev_u});
+    adj_[v].push_back({static_cast<size_t>(u), 0, 0, -w, adj_[u].size() - 1});
   }
 
   long long Solve(int start, int end) {
@@ -80,7 +81,7 @@ class Graph {
         int u = parent_node_[v];
         int idx = parent_edge_[v];
         adj_[u][idx].flow += path_flow;
-        int rev_idx = adj_[u][idx].rev;
+        size_t rev_idx = adj_[u][idx].rev;
         adj_[v][rev_idx].flow -= path_flow;
         min_cost += static_cast<long long>(path_flow) * adj_[u][idx].cost;
       }
